@@ -1,25 +1,36 @@
-import logo from './logo.svg';
-import './App.css';
+import "./App.css";
+import { QuotesServise } from "./QuotesServise";
+import { useState, useEffect } from "react";
+import Spinner from './spinner.gif'
 
 function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+  const [data, setData] = useState([{quote: "", author: ""}]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    onRequest();
+  }, [])
+
+  const onRequest = async () => {
+    try {
+      setLoading(true);
+      const data = await QuotesServise();
+      setData(data);
+    } catch (error) {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  
+  return <div className="App">
+    {loading && <img src={Spinner} alt="Loading..." />}
+    <p>{data.quote}</p>
+    <p>- {data.author}</p>
+    <button onClick={onRequest}>Generate new</button>
+  </div>;
 }
 
 export default App;
